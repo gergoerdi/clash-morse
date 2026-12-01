@@ -165,7 +165,7 @@ board
     :: forall (div :: Nat) -> (KnownNat div, 1 <= div)
     => (HiddenClockResetEnable dom)
     => Circuit (Df dom Word8) (CSignal dom Bit)
-board div = morseTxDf div <| Df.compressor True toLetter
+board div = morseTxDf div <| Df.fifo (SNat @8) <| Df.compressor True toLetter
   where
     toLetter dropSpace c = case fromAscii c of
         Nothing -> (dropSpace, Nothing)
