@@ -2,6 +2,8 @@
 import Prelude
 
 import Clash.Shake
+import Clash.Shake.Xilinx as Xilinx
+import qualified Clash.Shake.F4PGA as F4PGA
 
 import Development.Shake
 import Development.Shake.FilePath
@@ -27,3 +29,15 @@ main = shakeArgs shakeOptions{ shakeFiles = outDir } do
         ] $
         return ()
     phony "clashi" $ clash ["--interactive", "src/Morse.hs"]
+
+    let boards =
+            [ ("nexys-a7-50t", "nexys-a7-50t", Xilinx.vivado nexysA750T)
+            , ("nexys-a7-50t.f4pga", "nexys-a7-50t", F4PGA.xilinx7 nexysA750T)
+            ]
+
+    for_ boards \(name, targetName, synth) -> do
+        let targetDir = "target" </> targetName
+        SynthKit{..} <- synth kit (outDir </> name </> "synth") "Top" do
+            staticFiles targetDir
+        mapM_ (uncurry $ nestedPhony name) $
+            ("bitfile", need [bitfile]):phonies
